@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>生日快乐</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ff9a9e 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+        .container {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+        }
+        .cake {
+            font-size: 100px;
+            animation: bounce 2s ease-in-out infinite;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+        .title {
+            color: #fff;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: bold;
+            text-shadow: 0 4px 20px rgba(255, 107, 107, 0.5);
+            margin-bottom: 20px;
+            animation: fadeIn 1s ease;
+        }
+        .subtitle {
+            color: rgba(255,255,255,0.95);
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            margin-top: 20px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            animation: fadeIn 1s ease 0.3s both;
+        }
+        .message {
+            color: #fff;
+            font-size: clamp(1rem, 3vw, 1.4rem);
+            margin-top: 30px;
+            padding: 0 20px;
+            line-height: 1.6;
+            animation: fadeIn 1s ease 0.6s both;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        .music-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: rgba(255,255,255,0.95);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            font-size: 28px;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+        .music-btn:hover { transform: scale(1.1); }
+        .music-btn.playing { animation: pulse 1.5s infinite; }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.4); }
+            50% { box-shadow: 0 0 0 20px rgba(255, 107, 107, 0); }
+        }
+    </style>
+</head>
+<body>
+    <div id="confetti-container"></div>
+    <div class="container">
+        <div class="cake">🎂</div>
+        <h1 class="title">生日快乐</h1>
+        <p class="subtitle">🎉 愿你岁岁平安，年年如意 🎉</p>
+        <p class="message">愿你的每一天都充满阳光和欢笑<br>所有的美好都如约而至 ✨</p>
+    </div>
+    <div class="music-btn" id="musicBtn">🎵</div>
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+    <script>
+        // 彩色纸屑
+        const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff', '#5f27cd'];
+        function createConfetti() {
+            const container = document.getElementById('confetti-container');
+            setInterval(() => {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                container.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 7000);
+            }, 200);
+        }
+        createConfetti();
+        // 音乐控制
+        const musicBtn = document.getElementById('musicBtn');
+        const bgMusic = document.getElementById('bgMusic');
+        let isPlaying = false;
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                musicBtn.classList.remove('playing');
+                musicBtn.textContent = '🔇';
+            } else {
+                bgMusic.play().catch(e => console.log('播放失败'));
+                musicBtn.classList.add('playing');
+                musicBtn.textContent = '🎵';
+            }
+            isPlaying = !isPlaying;
+        });
+        // 自动播放（尝试）
+        setTimeout(() => {
+            bgMusic.play().catch(() => {});
+            musicBtn.classList.add('playing');
+            musicBtn.textContent = '🎵';
+            isPlaying = true;
+        }, 1000);
+    </script>
+</body>
+</html>
